@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script>
+  (function() {
+    var GA_ID = 'G-MR8V4RC96T';
+    var isLocalDev = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+    if (isLocalDev) return;
+    try { if (/[?&]no_ga=0/.test(location.search)) localStorage.removeItem('no_ga'); if (/[?&]no_ga=1/.test(location.search)) localStorage.setItem('no_ga', '1'); if (localStorage.getItem('no_ga') === '1') return; } catch (e) {}
+    var gaQ = new URLSearchParams(location.search); if (gaQ.get('obs') === '1' || gaQ.get('panel') === '1' || gaQ.get('no_ga') === '1') return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+    document.addEventListener('click', function(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="booth.pm"]:not([href*="/search"])') : null;
+      if (!a) return;
+      gtag('event', 'booth_click', { link_url: a.href, link_id: a.id || '', link_text: (a.textContent || '').trim().slice(0, 40) });
+    });
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="通話・飲み会・雑談配信の話題を、押すたびに1枚引ける無料のトークテーマガチャ。お題30個入り・自分のお題も足せて登録不要。OBSの配信画面にも出せます。お題200個まで貼れる買い切り版(&#165;500)もあります。">
+<link rel="canonical" href="https://uuhai0625.github.io/talk-theme-gacha/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="トークテーマガチャ|通話・雑談配信の話題を1枚ずつ引く(OBS対応・無料)">
+<meta property="og:description" content="通話・飲み会・雑談配信の話題を、押すたびに1枚引ける無料のトークテーマガチャ。お題30個入り・自分のお題も足せて登録不要。OBSの配信画面にも出せます。お題200個まで貼れる買い切り版(&#165;500)もあります。">
+<meta property="og:url" content="https://uuhai0625.github.io/talk-theme-gacha/">
+<meta property="og:image" content="https://uuhai0625.github.io/talk-theme-gacha/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>トークテーマガチャ|通話・雑談配信の話題を1枚ずつ引く(OBS対応・無料)</title>
+<style>
+  :root {
+    --bg: #f3f4f8; --panel: #ffffff; --border: #dde0ea; --field-border: #848a99;
+    --text: #22252e; --muted: #585f6c; --accent: #b03a63; --accent-dark: #8c2a4c;
+    --soft: #fbeaf1; --warn-bg: #fff4e0; --warn-text: #7a4b00; --locked: #aab0bd;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { background: linear-gradient(135deg, #3d1226, #a8345c 60%, #7a2445); color: #fff; padding: 24px 20px 18px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.4rem; }
+  header p { margin: 0; font-size: .9rem; }
+  main { max-width: 960px; margin: 0 auto; padding: 22px 16px 50px; }
+  section.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  section.card h2 { margin: 0 0 8px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .desc { color: var(--muted); font-size: .84rem; margin: 0 0 12px; }
+  .fine { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+  .badge { display: inline-block; font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: #fff1cc; color: #6e4d00; font-weight: bold; }
+  .hidden { display: none !important; }
+  .steps-top { display: flex; gap: 8px; flex-wrap: wrap; font-size: .84rem; margin: 0 0 16px; }
+  .steps-top span { background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; }
+  label.field { display: block; margin-bottom: 12px; }
+  .lbl { font-size: .85rem; font-weight: bold; display: block; }
+  .hint { font-size: .78rem; color: var(--muted); font-weight: normal; display: block; margin-top: 2px; }
+  input[type=text], input[type=number], select { width: 100%; margin-top: 5px; padding: 8px 10px; min-height: 44px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 1rem; font-family: inherit; background: #fff; color: var(--text); }
+  input[type=color] { width: 100%; height: 44px; margin-top: 5px; border: 1px solid var(--field-border); border-radius: 8px; background: #fff; padding: 2px; }
+  .row2, .row3 { display: flex; gap: 12px; }
+  .row2 > *, .row3 > * { flex: 1; min-width: 0; }
+  label.check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .88rem; cursor: pointer; }
+  label.check input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; }
+  fieldset.plain { border: none; padding: 0; margin: 0 0 12px; }
+  fieldset.plain legend { font-size: .85rem; font-weight: bold; padding: 0; margin-bottom: 5px; }
+  .seg { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+  .seg label { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; line-height: 1.3;
+    border: 1px solid var(--field-border); border-radius: 8px; padding: 6px 10px; font-size: .86rem; cursor: pointer; background: #fff; }
+  .seg label input { margin: 0; }
+  .seg label.on { border-color: var(--accent); background: var(--soft); font-weight: bold; }
+  .seg label.pro { border-style: dashed; }
+  .seg label .tag { display: block; font-size: .7rem; color: #6e4d00; font-weight: normal; }
+  .seg label:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { min-height: 44px; padding: 9px 16px; border-radius: 8px; font-size: .88rem; cursor: pointer; border: 1px solid var(--field-border); background: #fff; color: var(--text); font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: bold; }
+  .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .status { font-size: .82rem; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+  .preview-box { margin-top: 6px; border-radius: 10px; position: relative; overflow: hidden; height: 260px;
+    background-color: #3a3f4a;
+    background-image: linear-gradient(45deg, #444a56 25%, transparent 25%), linear-gradient(-45deg, #444a56 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #444a56 75%), linear-gradient(-45deg, transparent 75%, #444a56 75%);
+    background-size: 24px 24px; background-position: 0 0, 0 12px, 12px -12px, -12px 0; }
+  .preview-box .pv { position: absolute; inset: 20px; }
+  .sample-ribbon { position: absolute; left: 10px; top: 10px; background: #fff1cc; color: #6e4d00; font-size: .8rem; font-weight: bold; padding: 4px 10px; border-radius: 999px; z-index: 5; }
+  .url-box { width: 100%; min-height: 64px; padding: 10px; border: 1px solid var(--field-border); border-radius: 8px; font-family: Consolas, monospace; font-size: .82rem; word-break: break-all; background: #fafbfc; }
+  textarea.notes { width: 100%; min-height: 110px; margin-top: 5px; padding: 8px 10px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 1rem; font-family: inherit; line-height: 1.6; }
+  ol.steps { padding-left: 1.3em; font-size: .88rem; margin: 6px 0 0; }
+  ol.steps li { margin-bottom: 4px; }
+  .notice { font-size: .84rem; background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 8px 12px; margin: 8px 0 0; }
+  .locked-panel { border: 1px dashed var(--locked); border-radius: 10px; padding: 16px; text-align: center; color: var(--muted); background: #fafbfc; }
+  .locked-panel .feat-list { text-align: left; max-width: 580px; margin: 10px auto; font-size: .86rem; padding-left: 1.2em; color: var(--text); }
+  .buy-btn { display: inline-block; margin-top: 8px; background: var(--accent-dark); color: #fff; font-weight: bold; padding: 11px 22px; border-radius: 999px; text-decoration: none; font-size: .9rem; }
+  footer { max-width: 960px; margin: 0 auto; padding: 0 16px 40px; font-size: .8rem; color: var(--muted); }
+  footer a { color: var(--muted); }
+  @media (max-width: 600px) { .row2, .row3 { flex-direction: column; gap: 0; } section.card { padding: 16px 14px; } }
+  .draw-big { width: 100%; min-height: 60px; font-size: 1.1rem; margin-top: 10px; justify-content: center; }
+  .pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; }
+  .pack-grid label.lock { color: var(--muted); cursor: default; }
+
+  /* ===== お題カード(ソースの大きさに合わせて文字の大きさが決まる) ===== */
+  .tg { position: absolute; inset: 0; --ac: #ff8fb3; --h: 200px; display: flex; flex-direction: column; overflow: hidden; color: #fff; user-select: none;
+    font-family: "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif; font-weight: 700; padding: calc(var(--h) * .08) calc(var(--h) * .12); box-sizing: border-box; }
+  .tg.click { cursor: pointer; }
+  .tg .tg-head { flex: none; font-size: calc(var(--h) * .12); line-height: 1.3; color: var(--ac); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; justify-content: space-between; gap: .6em; }
+  .tg .tg-rest { font-size: .8em; opacity: .85; }
+  .tg .tg-body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+  .tg .tg-text { line-height: 1.3; overflow-wrap: anywhere; word-break: normal; word-break: auto-phrase; text-wrap: balance; line-break: strict; max-width: 100%; }
+  .tg.spin .tg-text { opacity: .55; }
+  .tg.pop-in .tg-text { animation: tgPop .45s ease-out; }
+  @keyframes tgPop { 0% { transform: scale(.7); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .ts-dark { background: rgba(14,16,24,.88); border-radius: calc(var(--h) * .08); border-left: calc(var(--h) * .035) solid var(--ac); }
+  .ts-pop { background: #fffdf5; color: #2a2a3a; border: calc(var(--h) * .03) solid var(--ac); border-radius: calc(var(--h) * .14); }
+  .ts-neon { background: rgba(10,4,24,.85); border: calc(var(--h) * .015) solid var(--ac); border-radius: calc(var(--h) * .1); box-shadow: inset 0 0 calc(var(--h) * .1) var(--ac); }
+  .ts-neon .tg-text { text-shadow: 0 0 4px #fff, 0 0 calc(var(--h) * .07) var(--ac); }
+  .ts-pastel { background: linear-gradient(135deg, #ffe3f1, #e8ddff 60%, #d6f1ff); color: #5a3a7c; border: calc(var(--h) * .02) solid #fff; border-radius: calc(var(--h) * .16); }
+  .ts-paper { background: #f6ecd6 linear-gradient(90deg, rgba(150,110,50,.10) 1px, transparent 1px) 0 0 / calc(var(--h) * .09) 100%; color: #3a2a1a; border: calc(var(--h) * .012) solid #a88450; outline: calc(var(--h) * .008) solid #a88450; outline-offset: calc(var(--h) * -.045); }
+  .tg.tr { background: none !important; border-color: transparent !important; box-shadow: none !important; outline-color: transparent !important; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 6px #000, 0 2px 8px rgba(0,0,0,.8); }
+  .tg.tr .tg-head { color: #fff; }
+  .tg.tr .tg-text { text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 6px #000, 0 2px 8px rgba(0,0,0,.8); }
+  @media (prefers-reduced-motion: reduce) { html:not(.obs) .tg.pop-in .tg-text { animation: none; } }
+
+  /* 操作パネル(OBSのカスタムブラウザドックに置く) */
+  html.panel body > *:not(#panel) { display: none !important; }
+  #panel { display: none; }
+  html.panel, html.panel body { background: #1e2028; color: #f1f2f5; margin: 0; }
+  html.panel #panel { display: block; padding: 10px; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; }
+  #panel .pn-cur { font-size: 15px; font-weight: bold; background: #14161c; border: 1px solid #555; border-radius: 8px; padding: 8px; min-height: 44px; overflow-wrap: anywhere; }
+  #panel button { min-height: 44px; font-size: 14px; border-radius: 8px; border: 1px solid #555; background: #2c2f3a; color: #fff; cursor: pointer; flex: 1; font-family: inherit; }
+  #panel button.draw { width: 100%; background: #b03a63; border-color: #b03a63; font-size: 17px; font-weight: bold; min-height: 54px; margin-top: 8px; }
+  #panel .pn-foot { display: flex; gap: 6px; margin-top: 8px; }
+  #panel button:disabled { opacity: .45; cursor: default; }
+  #panel button.reset { width: 100%; border-color: #b3473e; color: #ffb4ab; margin-top: 10px; }
+  #panel button.reset.arm { background: #b3473e; color: #fff; }
+  #panel input.pn-in { width: 100%; min-height: 44px; border-radius: 8px; border: 1px solid #777; background: #14161c; color: #fff; padding: 6px 8px; font-size: 15px; box-sizing: border-box; font-family: inherit; margin-top: 4px; }
+  #panel details { margin-top: 10px; font-size: 13px; }
+  #panel summary { min-height: 32px; cursor: pointer; }
+  #panel .pn-list button { display: block; width: 100%; text-align: left; margin-bottom: 4px; padding: 6px 8px; }
+  #panel .pn-list button.used { opacity: .6; }
+  #panel .pn-note { font-size: 11px; color: #a9adb8; margin: 8px 0 0; line-height: 1.5; }
+  #panel button:focus-visible, #panel summary:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+  /* OBSで読み込んだとき(表示だけ) */
+  html.obs, html.obs body { background: transparent !important; margin: 0; overflow: hidden; height: 100%; }
+  html.obs body > *:not(#obsStage):not(#obsNote) { display: none !important; }
+  #obsStage, #obsNote { display: none; }
+  html.obs #obsStage { display: block; position: fixed; inset: 0; }
+  html.obs.outside, html.obs.outside body { background: #3a3f4a !important; }
+  html.obs.outside #obsStage { inset: 25% 10% auto 10%; height: 240px; }
+  html.obs.outside #obsNote { display: block; position: fixed; left: 8px; bottom: 6px; color: #d7dbe2; font: 12px sans-serif; z-index: 5; }
+</style>
+<!--ANSHIN_CSS_START--><style>:root{--anshin-w:928px;--anshin-pad:16px}.anshin-strip,.anshin{box-sizing:border-box;width:min(var(--anshin-w),calc(100% - 2 * var(--anshin-pad)));margin-left:auto;margin-right:auto}.anshin-strip{list-style:none;margin-top:10px;margin-bottom:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:.8rem;line-height:1.5}.anshin-strip li{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:999px;background:rgba(20,120,90,.07)}.anshin-strip li.anshin-more{border:0;background:none;padding:3px 2px}.anshin-strip a,.anshin a{color:inherit}.anshin{margin-top:18px;margin-bottom:18px;padding:14px 18px;border:1px solid rgba(20,120,90,.45);border-radius:10px;background:rgba(20,120,90,.05);font-size:.86rem;line-height:1.7}.anshin h2{font-size:1rem;margin:0 0 6px}.anshin p{margin:0 0 6px}.anshin ul{margin:0;padding-left:1.2em}.anshin li{margin:3px 0}.anshin details{margin-top:6px}.anshin summary{cursor:pointer;font-weight:bold}.anshin .anshin-meta{margin:8px 0 0;font-size:.8rem;opacity:.85}@media print{.anshin,.anshin-strip{display:none!important}}</style><!--ANSHIN_CSS_END-->
+<!--UPSELL_CSS_START--><style>.upsell-top{box-sizing:border-box;width:min(var(--anshin-w,880px),calc(100% - 2 * var(--anshin-pad,16px)));margin:12px auto 0;font-size:.85rem;line-height:1.6}.upsell-top a{color:inherit}.upsell-assure{list-style:none;margin:12px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;font-size:.8rem;line-height:1.5}.upsell-assure li{padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:12px;background:rgba(20,120,90,.06)}.upsell-terms{margin:8px 0 0;font-size:.78rem;line-height:1.6;opacity:.85}.upsell-toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;box-sizing:border-box;width:min(520px,calc(100% - 24px));padding:14px 56px 14px 16px;border-radius:12px;background:#fff;color:#222;border:1px solid #c9c2d6;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:.88rem;line-height:1.6}.upsell-toast p{margin:0 0 6px;font-weight:bold}.upsell-toast ul{margin:0 0 10px;padding-left:1.2em}.upsell-toast li{margin:2px 0}.upsell-toast .upsell-note{display:block;margin-top:6px;font-size:.75rem;color:#555}.upsell-toast .upsell-go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:#c9283e;color:#fff;font-weight:bold;text-decoration:none}.upsell-toast.upsell-calm .upsell-go{background:#3f4a63}.upsell-toast .upsell-go:focus-visible,.upsell-toast .upsell-x:focus-visible{outline:3px solid #2560c4;outline-offset:2px}.upsell-toast .upsell-x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#555;font-size:1.3rem;line-height:1;cursor:pointer}.upsell-inline{white-space:nowrap;color:inherit;text-decoration:underline;text-underline-offset:2px}@media print{.upsell-top,.upsell-assure,.upsell-terms,.upsell-toast,.upsell-inline{display:none!important}}</style><!--UPSELL_CSS_END-->
+<!--JSONLD_START--><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"トークテーマガチャ","url":"https://uuhai0625.github.io/talk-theme-gacha/","description":"通話・飲み会・雑談配信の話題を、押すたびに1枚引ける無料のトークテーマガチャ。お題30個入り・自分のお題も足せて登録不要。OBSの配信画面にも出せます。お題200個まで貼れる買い切り版(¥500)もあります。","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Person","name":"uuhai0625","url":"https://uuhai0625.github.io/"}}</script><!--JSONLD_END-->
+</head>
+<body>
+
+<div id="obsStage"></div>
+<p id="obsNote">確認用の表示です(OBSでは外側が透明になり、カードはソースの大きさに広がります)。押すと次のお題を引きます。</p>
+<div id="panel" role="region" aria-label="トークテーマガチャの操作パネル"></div>
+
+<header>
+  <h1>トークテーマガチャ</h1>
+  <p>通話・飲み会・雑談配信の話題を、押すたびに1枚引く。OBSの配信画面にも出せる。登録不要・無料</p>
+</header>
+<!--ANSHIN_STRIP_START-->
+<ul class="anshin-strip" aria-label="データの扱い">
+  <li><span aria-hidden="true">✓</span> 入力内容はこの端末の中だけで処理(OBS用URLを除く)</li>
+  <li><span aria-hidden="true">✓</span> 登録・ログイン不要</li>
+  <li><span aria-hidden="true">✓</span> 仕組みを公開中</li>
+  <li class="anshin-more"><a href="#anshin">データの扱いをくわしく</a></li>
+</ul>
+<!--ANSHIN_STRIP_END-->
+<!--UPSELL_TOP_START--><p class="upsell-top no-print" id="upsellTop">このページは無料のまま使えます。機能を増やしたい方は <a href="#pro-section">買い切り版(¥500・1回払い)<span aria-hidden="true"> ↓</span></a></p><!--UPSELL_TOP_END-->
+
+<main>
+  <div class="steps-top" aria-hidden="true"><span>① 引いてみる</span><span>② お題とデザインを決める</span><span>③ URLをOBSに貼る</span></div>
+
+  <section class="card" id="previewCard">
+    <h2>① 雑談のトークテーマを引いてみる</h2>
+    <p class="desc" id="drawDesc">お題は最初から30個入っています。押すと1枚出て、全部出るまで同じお題は引かれません(お題を変えた時と、このページを開き直した時は最初からです)。配信しない人は、ここだけで使えます。</p>
+    <div class="preview-box" id="previewBox"><span class="sample-ribbon hidden" id="sampleRibbon">買い切り版のデザインの見本です</span><div class="pv" id="preview"></div></div>
+    <button class="btn primary draw-big" type="button" id="drawBtn">お題を引く</button>
+    <p class="status" id="drawStatus" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>② お題とデザイン</h2>
+    <fieldset class="plain"><legend>内蔵のお題(出す種類を選ぶ)</legend><div class="pack-grid" id="packGrid"></div><p class="hint" id="packSample" aria-live="polite"></p></fieldset>
+    <label class="field" style="margin-bottom:4px;"><span class="lbl">自分で書くお題(1行に1つ・<span id="ownMax">10</span>個まで・1つ40字まで)</span>
+      <textarea class="notes" id="in-own" aria-describedby="ownHint" placeholder="例)&#10;うちの猫の話&#10;今週のやらかし"></textarea></label>
+    <div style="margin-bottom:12px;"><span class="hint" id="ownHint">内蔵のお題と混ぜて引きます。自分のお題だけにしたいときは、内蔵のお題のチェックを外します。<span id="ownUrlNote" class="hidden">書いたお題は③のURLに入り、OBSで開くとGitHub Pagesに届きます。個人が分かる内容は書かないでください。</span></span>
+      <span class="hint" id="ownStatus" aria-live="polite"></span></div>
+    <fieldset class="plain"><legend id="themeLegend">デザイン(点線の物は買い切り版。押すと見本を表示します)</legend><div class="seg" id="themeSeg"></div></fieldset>
+    <label class="check"><input type="checkbox" id="opt-tr"> 背景を透明にして文字だけ出す(縁取り付き)</label>
+    <label class="check"><input type="checkbox" id="opt-rs" checked> 残りの枚数を出す</label>
+    
+  </section>
+
+  <section class="card">
+    <h2>③ OBSの配信画面に出す</h2>
+    <p class="desc">配信しない人は、ここは使いません。プレビューの市松模様の部分は、OBSでは透明になります。ブラウザソースのない配信アプリ・スマホ配信では使えません。</p>
+    <div id="fileModeNote" class="notice hidden">このファイルをパソコンで開いているので、下のURLは「このファイルの場所」になります。OBSでは④の「設定入りHTMLの保存」を使う方法がおすすめです。</div>
+    <p class="lbl" style="margin:0 0 4px;">このURLでOBSに入るデザイン: <span id="urlTheme" style="color:var(--accent-dark);"></span> <span class="hint" id="urlThemeNote" style="display:inline;color:var(--warn-text);"></span></p>
+    <p class="lbl" style="margin:10px 0 4px;border-left:4px solid var(--accent);padding-left:8px;">③-A 配信画面に出す(ソース→「ブラウザ」)</p>
+    <label class="lbl" for="obsUrl">表示用のURL</label>
+    <textarea class="url-box" id="obsUrl" readonly></textarea>
+    <div class="btn-row"><button class="btn primary" type="button" id="copyUrl">表示用のURLをコピー</button><a class="btn" id="openUrl" href="#" target="_blank" rel="noopener">別タブで表示を確認</a></div>
+    <div class="status" id="copyStatus" role="status"></div>
+    <ol class="steps">
+      <li>OBSの「ソース」の「+」→「ブラウザ」を選び、「URL」に上のURLを貼ります(「ローカルファイル」はチェックしない)。幅<strong>800</strong>・高さ<strong>220</strong>くらいから試してください。大きさはソースのプロパティの幅・高さで変えます(角を引っぱると文字がにじみます)。</li>
+      <li>引くときは、ソースを右クリック→「対話 (操作)」(版によっては「操作」)を開き、カードを押します。右クリックで1つ前のお題に戻り、Shiftを押しながら押すとカードが空になります(出た記録は残ります)。</li>
+    </ol>
+    <p class="lbl" style="margin:16px 0 4px;border-left:4px solid #8a8f9c;padding-left:8px;">③-B 手元で引く小窓(なくても使えます。使えればこちらが楽)</p>
+    <label class="lbl" for="panelUrl">操作用のURL(配信画面のソースには貼らない)</label>
+    <textarea class="url-box" id="panelUrl" readonly></textarea>
+    <div class="btn-row"><button class="btn" type="button" id="copyPanel">操作用のURLをコピー</button></div>
+    <div class="status" id="copyStatus2" role="status"></div>
+    <ol class="steps">
+      <li>OBSのメニューの「ドック」→「カスタムブラウザドック」を開き、ドック名(例: お題)と上のURLを入れて「適用」を押します。</li>
+      <li>小窓では、引く・1つ前に戻す・あとで(山に戻して次へ)・カードを空にする・お題を選んで出す、ができます。次の配信の前に「カードを空にする」を押すと、前回のお題が映りません。</li>
+      <li><strong>OBSの版や設定によっては、小窓の操作が配信画面に届かないことがあります(作者はOBSの実機では確かめていません)。</strong>届かないときは③-Aの「対話 (操作)」で引いてください。</li>
+    </ol>
+    <p class="fine">どのお題が出たかはOBSの中のブラウザに保存され、ふつうはOBSを閉じても残ります(小窓の「最初からにする」で消えます)。「1つ前に戻す」で戻したお題は、また引かれます。お題やデザインを変えたときは、2つのURLを両方貼り替えます。</p>
+    <div class="btn-row" style="margin-top:0;"><button class="btn" type="button" id="newId">別のカードにする(出た記録を分ける)</button><span class="hint" id="idNote" role="status" style="align-self:center;"></span></div>
+    <p class="fine" id="lenNote" aria-live="polite"></p>
+    <p class="notice" id="onlineNote">貼るURLが <code>https://uuhai0625.github.io/talk-theme-gacha/</code> で始まっていることを確認してください。表示のたびにこのページを読み込むので、インターネット接続が必要です。</p>
+  </section>
+
+  <section class="card">
+    <h2>雑談の話題30個(一覧)</h2>
+    <details><summary style="min-height:44px;cursor:pointer;">入っているお題を全部見る</summary><ul style="font-size:.9rem;columns:260px;"><li>最近いちばん笑ったこと</li><li>今日の晩ごはん、何を食べた?</li><li>子どものころ信じていたこと</li><li>1日だけ空を飛べたら何をする?</li><li>最近買ってよかった物</li><li>つい集めてしまう物</li><li>休みの日の理想の過ごし方</li><li>実は苦手な食べ物</li><li>これだけはゆずれないこだわり</li><li>今までで一番高かった買い物</li><li>朝型?夜型?</li><li>家の中で一番好きな場所</li><li>100万円あったら何に使う?</li><li>最近おぼえた言葉</li><li>小さいけどうれしかったこと</li><li>目玉焼きには何をかける?</li><li>行ってみたい場所</li><li>もう一度見たい景色</li><li>コンビニでつい買ってしまう物</li><li>得意料理は?</li><li>今一番ほしい物</li><li>昔はまっていた遊び</li><li>無人島に1つだけ持っていく物</li><li>今年中にやっておきたいこと</li><li>最近びっくりしたこと</li><li>好きな季節とその理由</li><li>最近やめたこと</li><li>移動中や待ち時間の過ごし方</li><li>タイムマシンで行くなら過去?未来?</li><li>今、手元にある物で一番古い物</li></ul></details>
+  </section>
+
+  <section class="card" id="pro-section">
+    <h2>集めたお題を200個まで・配信中に小窓で足す・自動で次へ <span class="badge">買い切り版 ¥500(税込)</span></h2>
+    <div class="locked-panel">
+      <p>このページの「雑談」30個・自分で書くお題10個・「ダーク」のデザイン・操作用の小窓・透明の背景は、そのまま無料で使えます。買い切り版(ダウンロード購入)では、次の機能が増えます:</p>
+      <ul class="feat-list">
+        <li><strong>自分のお題を200個まで</strong>(無料版は10個): リスナーから集めたお題や質問を、まとめて貼って引けます(1行に1つ・40字まで)</li>
+        <li><strong>配信中に、小窓からその場でお題を足す</strong>: 届いたお題をすぐ画面に出す・山に混ぜる、が打つだけでできます</li>
+        <li><strong>自動で次を引く</strong>: 1〜15分ごとにお題が替わります。話が盛り上がったら、小窓で止められます</li>
+        <li><strong>デザイン5種と内蔵のお題110個</strong>: ポップ・ネオン・ゆめかわ・和紙、恋バナ・ゲーム・推し/趣味・配信/リスナー(各20個)を追加。差し色と見出しの文字も変えられます</li>
+        <li><strong>ネットなしで動くHTMLファイルで保存</strong>: お題をURLに載せません</li>
+      </ul>
+<!--UPSELL_ASSURE_START--><ul class="upsell-assure" aria-label="買い切り版について"><li>¥500(税込)の1回払い・月額なし</li><li>パソコン向けのHTMLファイル(スマホでは開けない機種あり)</li><li>ネットにつながっていなくても動く</li><li>BOOTHで購入(クレジットカード・楽天ペイは手数料なし、コンビニ・銀行払いは別途手数料)</li></ul><!--UPSELL_ASSURE_END-->
+      <a class="buy-btn" href="https://uuhai0625.booth.pm/items/9290846" id="buyLink" target="_blank" rel="noopener">買い切り版を見る(BOOTH・新しいタブ)</a><!--UPSELL_TERMS_START--><p class="upsell-terms">販売者の情報・返品などの販売条件は、BOOTHの商品ページでご確認ください。BOOTHでの購入にはpixivのアカウントが必要です。</p><!--UPSELL_TERMS_END-->
+    </div>
+  </section>
+
+  
+</main>
+
+<!--ANSHIN_START-->
+<section class="anshin" id="anshin" aria-labelledby="anshin-title">
+  <h2 id="anshin-title">データの扱いについて</h2>
+  <p>入力した文字は開発者には届きません。ただしOBSで表示するときは、設定(画面に出す文字を含む)を入れたURLでこのページ(GitHub Pages)を読み込むため、その文字がURLの一部として送られます。</p>
+  <ul>
+    <li>会員登録・ログイン・メールアドレスの入力はありません。</li>
+    <li>自分で確かめたい方へ: 編集画面は、ページを開いたあと機内モードにしてもそのまま使えます(OBSでの表示はネット接続が必要です)。</li>
+  </ul>
+  <details>
+    <summary>もっとくわしく(保存・アクセス解析・公開について)</summary>
+    <ul>
+      <li>保存されるデータは、この端末のこのブラウザの中にだけ残ります(localStorage・sessionStorage)。共用のパソコンでは使い終わったら消してください。</li>
+      <li>例外: OBS用のURLを使う場合、URLに入れた設定(画面に出す文字を含む)がURLの一部としてGitHub Pages(このページの置き場所)に届き、アクセス記録に残る場合があります。個人情報は入れないでください。</li>
+      <li>アクセス解析(Google Analytics)のため、見たページのURL・参照元・端末やブラウザの種類・おおよその地域(IPアドレスから推定)・Cookieの識別子・BOOTHへのリンクのクリック・どのボタンを押したか(回数や選んだ設定を含む)がGoogleに送られます。目的は利用状況の把握です。入力した文字や画像は送りません。(<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用</a>/<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">計測を止めるアドオン</a>。止めてもツールはそのまま使えます)</li>
+      <li>表示の見え方は、OBSの設定や配信の画質で変わります。引いたお題の記録は、このブラウザ(OBSの中のブラウザを含む)の中にだけ保存されます。</li>
+      <li>処理の中身はすべて公開しています(詳しい方向け: <a href="https://github.com/uuhai0625/talk-theme-gacha" target="_blank" rel="noopener">GitHub</a>)。</li>
+    </ul>
+  </details>
+  <p class="anshin-meta">作っている人: ウーハイ(個人開発)/不具合・ご質問は<a href="https://x.com/uuhai0625" target="_blank" rel="noopener">X(@uuhai0625)</a>へ/<a href="https://uuhai0625.github.io/" target="_blank" rel="noopener">ほかのツール</a>/この説明の更新日: 2026-12-04</p>
+</section>
+<!--ANSHIN_END-->
+
+<footer>
+  <p id="privacyNote">書いたお題と設定は、保存したHTMLと、このブラウザ(OBSの中のブラウザを含む)の中にだけ保存されます。開発者には送信されません。</p>
+  <p>リスナーのお題を載せるときは、本名など個人が分かる内容や、答えたくない話題を外してください。</p>
+  <p>OBS・OBS Studio は Wizards of OBS, LLC の商標です。本ツールは OBS Project とは関係のない、個人が制作したツールで、OBS Projectの公式ツールではなく承認も受けていません。デザインとお題はすべてこのツールのために作ったものです。</p>
+  <p>ほかのツールは<a href="https://uuhai0625.booth.pm/" target="_blank" rel="noopener">BOOTHショップ</a>から(有料の物もあります)。不具合・ご要望は X <a href="https://x.com/uuhai0625" target="_blank" rel="noopener">@uuhai0625</a> まで。</p>
+  <p class="related-tools no-print">関連する無料ツール: <a href="https://uuhai0625.github.io/haishin-counter/" target="_blank" rel="noopener">配信カウンターメーカー</a> ・ <a href="https://uuhai0625.github.io/nagareru-telop/" target="_blank" rel="noopener">流れるテロップメーカー</a> ・ <a href="https://uuhai0625.github.io/riseki-gamen/" target="_blank" rel="noopener">離席画面メーカー</a> ・ <a href="https://uuhai0625.github.io/endroll-maker/" target="_blank" rel="noopener">エンドロールメーカー</a> ・ <a href="https://uuhai0625.github.io/#free-tools">ツール一覧</a></p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var EDITION = "free"; // "full" で買い切り完全版
+  var SELF_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+  function track(name, params) {
+    if (!window.dataLayer) return;
+    (function () { window.dataLayer.push(arguments); })("event", name, params || {});
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
+
+  var THEMES = [
+    { key: "dark", label: "ダーク", ac: "#ff8fb3" },
+    { key: "pop", label: "ポップ", ac: "#c2410c" },
+    { key: "neon", label: "ネオン", ac: "#36e6ff" },
+    { key: "pastel", label: "ゆめかわ", ac: "#a8296a" },
+    { key: "paper", label: "和紙", ac: "#9b2d20" }
+  ];
+  var PACKS = [
+    { key: "zatsudan", label: "雑談", t: ["最近いちばん笑ったこと", "今日の晩ごはん、何を食べた?", "子どものころ信じていたこと", "1日だけ空を飛べたら何をする?", "最近買ってよかった物", "つい集めてしまう物", "休みの日の理想の過ごし方", "実は苦手な食べ物", "これだけはゆずれないこだわり", "今までで一番高かった買い物", "朝型?夜型?", "家の中で一番好きな場所", "100万円あったら何に使う?", "最近おぼえた言葉", "小さいけどうれしかったこと", "目玉焼きには何をかける?", "行ってみたい場所", "もう一度見たい景色", "コンビニでつい買ってしまう物", "得意料理は?", "今一番ほしい物", "昔はまっていた遊び", "無人島に1つだけ持っていく物", "今年中にやっておきたいこと", "最近びっくりしたこと", "好きな季節とその理由", "最近やめたこと", "移動中や待ち時間の過ごし方", "タイムマシンで行くなら過去?未来?", "今、手元にある物で一番古い物"] }
+  ];
+  var LOCKED = [
+    { n: "恋バナ", t: ["理想のデートプラン", "返信のペースはどれくらいが好き?", "遠距離恋愛はできる?"] },
+    { n: "ゲーム", t: ["人生で一番長く遊んだゲーム", "いまだに忘れられないラスボス", "アイテムは使う派?ためこむ派?"] },
+    { n: "推し・趣味", t: ["推しを好きになったきっかけ", "カラオケで必ず歌う曲", "グッズの保管方法"] },
+    { n: "配信・リスナー", t: ["配信を始めたきっかけ", "うれしかったコメント", "配信を見る時に何をしてる?"] }
+  ];
+  var FREE_THEMES = ["dark"];
+  var PRO_OK = false;
+  
+  var OWN_MAX = PRO_OK ? 200 : 10, OWN_LEN = 40;
+  function theme(k) { return THEMES.filter(function (t) { return t.key === k; })[0] || THEMES[0]; }
+  function usable(k) { return PRO_OK || FREE_THEMES.indexOf(k) >= 0; }
+
+  // ===== 設定 =====
+  function newId() { var s = ""; for (var i = 0; i < 8; i++) s += "abcdefghijkmnpqrstuvwxyz23456789".charAt(Math.floor(Math.random() * 32)); return s; }
+  var DEF = { th: "dark", p: ["zatsudan"], l: [], tr: 0, rs: 1, hd: "", iv: 0, c: "", id: "", fn: "talktheme" };
+  var cfg = clone(DEF); cfg.id = newId();
+  function clone(o) { var c = Object.assign({}, o); c.p = (o.p || []).slice(); c.l = (o.l || []).slice(); return c; }
+  function color(v) { return /^#[0-9a-fA-F]{6}$/.test(v || "") ? v.toLowerCase() : ""; }
+  function bit(v, d) { return v === 1 || v === "1" ? 1 : v === 0 || v === "0" ? 0 : d; }
+  function line(v, max) { return typeof v === "string" ? Array.from(v.replace(/[\r\n\t]/g, " ").trim()).slice(0, max).join("") : ""; }
+  function fname(v) { return typeof v === "string" ? v.replace(/[^0-9A-Za-z_-]/g, "").slice(0, 20) : ""; }
+  function list(v) { return Array.isArray(v) ? v : typeof v === "string" ? v.split("\n") : []; }
+  function uniq(a) { var seen = new Set(); return a.filter(function (x) { if (seen.has(x)) return false; seen.add(x); return true; }); }
+  function sanitize(o) {
+    var c = clone(DEF);
+    o = o && typeof o === "object" ? o : {};
+    if (THEMES.some(function (t) { return t.key === o.th; }) && usable(o.th)) c.th = o.th;
+    if (o.p != null) { var pl = list(o.p).map(String); c.p = PACKS.map(function (k) { return k.key; }).filter(function (k) { return pl.indexOf(k) >= 0; }); }
+    c.l = uniq(list(o.l).map(function (s) { return line(String(s), OWN_LEN); }).filter(Boolean)).slice(0, OWN_MAX);
+    c.tr = bit(o.tr, 0); c.rs = bit(o.rs, 1);
+    c.id = typeof o.id === "string" && /^[a-z0-9]{4,16}$/.test(o.id) ? o.id : "";
+    if (PRO_OK) {
+      c.hd = line(o.hd, 12); c.c = color(o.c); c.fn = fname(o.fn) || "talktheme";
+      c.iv = [1, 3, 5, 10, 15].indexOf(Number(o.iv)) >= 0 ? Number(o.iv) : 0;
+    }
+    return c;
+  }
+  function toQuery(c, panel) {
+    var p = new URLSearchParams(); p.set(panel ? "panel" : "obs", "1");
+    p.set("id", c.id); p.set("th", c.th); p.set("p", c.p.join("\n"));
+    if (c.l.length) p.set("l", c.l.join("\n"));
+    if (c.tr) p.set("tr", "1");
+    if (!c.rs) p.set("rs", "0");
+    if (PRO_OK) { if (c.hd) p.set("hd", c.hd); if (c.iv) p.set("iv", String(c.iv)); if (c.c) p.set("c", c.c); }
+    return p.toString();
+  }
+  function topics(c) {
+    var a = [];
+    PACKS.forEach(function (k) { if (c.p.indexOf(k.key) >= 0) a = a.concat(k.t); });
+    a = uniq(c.l.concat(a));
+    return a.length ? a : PACKS[0].t.slice(); // お題が0個の間は「雑談」を使う
+  }
+
+  // ===== 引いた状態の保存と同期 =====
+  var mem = {};
+  function key(id) { return "tg_state_" + id; }
+  function readSt(id) {
+    var s = null, raw = null;
+    try { raw = localStorage.getItem(key(id)); } catch (e) {}
+    if (raw === null) raw = mem[id] || null;
+    try { s = JSON.parse(raw || "null"); } catch (e) {}
+    if (!s || typeof s !== "object" || Array.isArray(s)) s = {};
+    function strs(v, n) { return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string"; }).slice(-n) : []; }
+    return { hist: strs(s.hist, 1000), prev: strs(s.prev, 1000), extra: PRO_OK ? uniq(strs(s.extra, 50).map(function (x) { return line(x, OWN_LEN); }).filter(Boolean)) : [],
+      hold: s.hold === 1 ? 1 : 0, cur: typeof s.cur === "string" ? s.cur : "",
+      seq: Number.isSafeInteger(s.seq) ? s.seq : 0, at: Number(s.at) > 0 && Number(s.at) <= Date.now() ? Number(s.at) : 0 };
+  }
+  var bc = null;
+  function channel(id) { try { if (!bc && window.BroadcastChannel) bc = new BroadcastChannel("tg_" + id); } catch (e) {} return bc; }
+  function writeSt(id, s) {
+    s.seq++; s.at = Date.now();
+    var j = JSON.stringify(s); mem[id] = j;
+    try { localStorage.setItem(key(id), j); } catch (e) {}
+    var ch = channel(id); if (ch) { try { ch.postMessage(1); } catch (e) {} }
+    return s;
+  }
+  // 今のお題一覧(配信中に足した分も含む)。消したお題は、記録に残っていても表示しない
+  function every(s, all) { return s.extra.length ? uniq(s.extra.concat(all)) : all; }
+  function nowCur(s, all) { return s.cur && every(s, all).indexOf(s.cur) >= 0 ? s.cur : ""; }
+  function left(s, all) { var h = new Set(s.hist); return every(s, all).filter(function (t) { return !h.has(t); }); }
+  function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
+  // 出ていないお題から1つ。全部出たら、今のお題以外から引き直す
+  function draw(s, all) {
+    var rest = left(s, all), ev = every(s, all);
+    if (!rest.length) { s.prev = s.hist; s.hist = []; rest = ev.filter(function (t) { return t !== s.cur; }); if (!rest.length) rest = ev.slice(); }
+    s.cur = rnd(rest); s.hist.push(s.cur);
+    return s;
+  }
+  function canBack(s, all) {
+    var ev = new Set(every(s, all)), h = s.hist.filter(function (x) { return ev.has(x); }), p = s.prev.filter(function (x) { return ev.has(x); });
+    return nowCur(s, all) ? h.length > 1 || (h.length === 1 && p.length > 0) : h.length > 0;
+  }
+  function back(s, all) {
+    if (!canBack(s, all)) return s;
+    var ev = new Set(every(s, all)); s.hist = s.hist.filter(function (x) { return ev.has(x); }); s.prev = s.prev.filter(function (x) { return ev.has(x); });
+    if (nowCur(s, all)) { if (s.hist.length > 1) s.hist.pop(); else { s.hist = s.prev; s.prev = []; } }
+    s.cur = s.hist[s.hist.length - 1];
+    return s;
+  }
+  function pick(s, t) { s.hist = s.hist.filter(function (x) { return x !== t; }); s.hist.push(t); s.cur = t; return s; }
+  // 今のお題を山に戻して、別のお題を引く
+  function later(s, all) {
+    var t = nowCur(s, all), rest = left(s, all);
+    if (!t || !rest.length) return s;
+    s.hist = s.hist.filter(function (x) { return x !== t; });
+    s.cur = rnd(rest); s.hist.push(s.cur);
+    return s;
+  }
+  function listen(id, cb) {
+    function sig(s) { return s.seq + "/" + s.at + "/" + s.cur + "/" + s.hold; }
+    var last = sig(readSt(id));
+    function check() { var s = readSt(id), g = sig(s); if (g !== last) { last = g; cb(s); } }
+    window.addEventListener("storage", function (e) { if (e.key === key(id)) check(); });
+    var ch = channel(id); if (ch) ch.onmessage = check;
+    setInterval(check, 500);
+  }
+
+  // ===== カード =====
+  function buildCard(box, c, all, st, onClick, onBack) {
+    box.innerHTML = "";
+    var t = theme(c.th);
+    var root = el("div", "tg ts-" + t.key + (c.tr ? " tr" : "") + (onClick ? " click" : ""), box);
+    root.style.setProperty("--ac", c.c || t.ac);
+    var head = el("div", "tg-head", root), hl = el("span", "", head), rest = el("span", "tg-rest", head);
+    hl.textContent = c.hd || "トークテーマ";
+    var body = el("div", "tg-body", root), tx = el("div", "tg-text", body);
+    var lock = 0;
+    if (onClick) root.addEventListener("click", function (e) { if (Date.now() < lock) return; lock = Date.now() + 1300; onClick(e); });
+    if (onBack) { root.addEventListener("contextmenu", function (e) { e.preventDefault(); onBack(); }); }
+    var o = { root: root, shown: "", timer: null };
+    function fit(str) {
+      tx.textContent = str;
+      var max = Math.max(14, body.clientHeight * .5), min = 8, w = body.clientWidth, h = body.clientHeight;
+      var lo = min, hi = max;
+      for (var k = 0; k < 9; k++) {
+        var m = (lo + hi) / 2; tx.style.fontSize = m + "px";
+        if (tx.scrollWidth <= w + 1 && tx.offsetHeight <= h) lo = m; else hi = m;
+      }
+      tx.style.fontSize = lo.toFixed(1) + "px";
+    }
+    o.layout = function () { root.style.setProperty("--h", Math.min(box.clientHeight || 200, (box.clientWidth || 800) * .45) + "px"); fit(o.shown); };
+    function restText(s) { rest.textContent = c.rs ? "残り" + left(s, all).length : ""; }
+    o.paint = function (s, anim, done) {
+      clearInterval(o.timer); root.classList.remove("spin", "pop-in");
+      var cur = nowCur(s, all);
+      var target = cur || (document.documentElement.classList.contains("obs") ? "次のお題は…?" : "押すとお題が出ます");
+      restText(s);
+      if (!anim || !cur) { o.shown = target; fit(target); if (done) done(); return; }
+      var n = 0;
+      root.classList.add("spin");
+      o.timer = setInterval(function () {
+        if (++n >= 8) {
+          clearInterval(o.timer); root.classList.remove("spin");
+          o.shown = target; fit(target); void root.offsetWidth; root.classList.add("pop-in"); if (done) done();
+        } else { fit(all[Math.floor(Math.random() * all.length)]); }
+      }, 150);
+    };
+    o.rest = restText;
+    o.layout(); o.paint(st, false);
+    return o;
+  }
+
+  // ===== 表示用・操作用 =====
+  var embedded = window.__TALK_CFG && typeof window.__TALK_CFG === "object" ? window.__TALK_CFG : null;
+  var qs = new URLSearchParams(location.search);
+  var isPanel = qs.get("panel") === "1";
+  if (embedded || qs.get("obs") === "1" || isPanel) {
+    var src = {};
+    if (embedded) Object.keys(embedded).forEach(function (k) { if (k !== "__proto__" && k !== "constructor") src[k] = embedded[k]; });
+    else qs.forEach(function (v, k) { if (k !== "__proto__" && k !== "constructor") src[k] = v; });
+    var oc = sanitize(src);
+    if (!oc.id) oc.id = "default";
+    var all = topics(oc), ID = oc.id;
+    function act(fn) { return writeSt(ID, fn(readSt(ID))); }
+    if (isPanel) {
+      document.documentElement.classList.add("panel");
+      document.title = "お題の操作";
+      var pn = $("panel");
+      var cur = el("div", "pn-cur", pn); cur.setAttribute("aria-live", "polite");
+      var dr = el("button", "draw", pn); dr.type = "button"; dr.textContent = "お題を引く";
+      var foot = el("div", "pn-foot", pn);
+      function btn(text, cls, parent) { var b = el("button", cls || "", parent); b.type = "button"; b.textContent = text; return b; }
+      var bk = btn("1つ前に戻す", "", foot), lt = btn("あとで(山に戻して次へ)", "", foot);
+      var foot2 = el("div", "pn-foot", pn);
+      var clr = btn("カードを空にする", "", foot2), rl = btn("読み込み直す", "", foot2), hd = null;
+      
+      var det = el("details", "", pn), sum = el("summary", "", det), lst = el("div", "pn-list", det), btnKey = "", btns = [];
+      var rs = btn("最初からにする(出た記録・足したお題を消す)", "reset", pn), rsT = null;
+      var note = el("p", "pn-note", pn); note.textContent = "引いたお題が配信画面のカードに出ます(同じ設定のURL同士でつながります)。";
+      var lock = 0;
+      function lists(s) {
+        var ev = every(s, all), k = ev.join("\n");
+        if (k !== btnKey) {
+          btnKey = k; lst.innerHTML = ""; sum.textContent = "お題を選んで出す(" + ev.length + "個)";
+          btns = ev.map(function (t) {
+            var b = btn(t, "", lst);
+            b.addEventListener("click", function () { act(function (x) { return pick(x, t); }); show(readSt(ID)); });
+            return { b: b, t: t };
+          });
+        }
+        var h = new Set(s.hist);
+        btns.forEach(function (x) { var u = h.has(x.t); x.b.classList.toggle("used", u); x.b.textContent = (u ? "(済) " : "") + x.t; });
+      }
+      function show(s) {
+        var c = nowCur(s, all);
+        cur.textContent = (c || "カードは空です") + (oc.iv ? (s.hold ? "(自動は止めています)" : "(" + oc.iv + "分ごとに自動で次へ)") : "");
+        dr.textContent = "お題を引く(残り" + left(s, all).length + ")";
+        bk.disabled = !canBack(s, all); lt.disabled = !c || !left(s, all).length; clr.disabled = !c;
+        if (hd) hd.textContent = s.hold ? "自動を再開する" : "自動を止める";
+        lists(s);
+      }
+      function wait() { if (Date.now() < lock) return false; lock = Date.now() + 1300; return true; }
+      dr.addEventListener("click", function () { if (!wait()) return; act(function (s) { return draw(s, all); }); show(readSt(ID)); });
+      lt.addEventListener("click", function () { if (!wait()) return; act(function (s) { return later(s, all); }); show(readSt(ID)); });
+      bk.addEventListener("click", function () { act(function (s) { return back(s, all); }); show(readSt(ID)); });
+      clr.addEventListener("click", function () { act(function (s) { s.cur = ""; return s; }); show(readSt(ID)); });
+      rl.addEventListener("click", function () { location.reload(); });
+      function disarm() { clearTimeout(rsT); rs.classList.remove("arm"); rs.textContent = "最初からにする(出た記録・足したお題を消す)"; }
+      rs.addEventListener("click", function () {
+        if (!rs.classList.contains("arm")) { rs.classList.add("arm"); rs.textContent = "もう一度押すと、記録とカードが消えます"; rsT = setTimeout(disarm, 3000); return; }
+        disarm(); act(function (s) { s.hist = []; s.prev = []; s.cur = ""; s.extra = []; return s; }); show(readSt(ID));
+      });
+      show(readSt(ID));
+      listen(ID, show);
+      return;
+    }
+    document.documentElement.classList.add("obs");
+    if (qs.get("preview") === "1" && !embedded) document.documentElement.classList.add("outside");
+    document.title = "トークテーマ";
+    var first = readSt(ID), lastCur = nowCur(first, all);
+    function shown(s) { var c = nowCur(s, all), ch = c !== lastCur; lastCur = c; ob.paint(s, ch); }
+    var ob = buildCard($("obsStage"), oc, all, first,
+      function (e) {
+        if (e && e.shiftKey) act(function (s) { s.cur = ""; return s; });
+        else act(function (s) { return draw(s, all); });
+        shown(readSt(ID));
+      },
+      function () { act(function (s) { return back(s, all); }); shown(readSt(ID)); });
+    listen(ID, function (s) { if (nowCur(s, all) !== lastCur || !s.cur) shown(s); else ob.rest(s); });
+    if (oc.iv) {
+      // 読み込んだ時刻から数える(前の配信の時刻で、開いた瞬間に替わらないように)。同じカードが複数あるときは、少しずらして1枚だけ引く
+      var base = Date.now(), busy = false, hiddenNow = false;
+      window.addEventListener("obsSourceVisibleChanged", function (e) { hiddenNow = !!(e.detail && e.detail.visible === false); base = Date.now(); });
+      var due = function (s) { return !s.hold && !hiddenNow && Date.now() - Math.max(base, s.at) >= oc.iv * 60000; };
+      setInterval(function () {
+        if (busy || !due(readSt(ID))) return;
+        busy = true;
+        setTimeout(function () { busy = false; if (due(readSt(ID))) { act(function (x) { return draw(x, all); }); base = Date.now(); shown(readSt(ID)); } }, Math.random() * 800);
+      }, 1000);
+      if (!lastCur) setTimeout(function () { if (!nowCur(readSt(ID), all)) { act(function (s) { return draw(s, all); }); shown(readSt(ID)); } }, Math.random() * 800);
+    }
+    var rt = null;
+    window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { ob.layout(); }, 150); });
+    return;
+  }
+
+  // ===== 設定画面 =====
+  var previewTheme = cfg.th, prev = null, pvSt = { hist: [], prev: [], extra: [], hold: 0, cur: "", seq: 0, at: 0 };
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function renderPacks() {
+    var g = $("packGrid"); g.innerHTML = "";
+    PACKS.forEach(function (k) {
+      var lab = el("label", "check", g), i = el("input", "", lab); i.type = "checkbox"; i.checked = cfg.p.indexOf(k.key) >= 0;
+      lab.appendChild(document.createTextNode(k.label + "(" + k.t.length + ")"));
+      i.addEventListener("change", function () {
+        var was = cfg.p.slice();
+        cfg.p = PACKS.map(function (x) { return x.key; }).filter(function (x) { return x === k.key ? i.checked : was.indexOf(x) >= 0; });
+        $("ownStatus").textContent = cfg.p.length || cfg.l.length ? "" : "お題が0個の間は「雑談」を使います。";
+        resetPreview(); update();
+      });
+    });
+    if (!PRO_OK) LOCKED.forEach(function (k) {
+      var b = el("button", "btn", g); b.type = "button"; b.style.fontSize = ".8rem"; b.textContent = k.n + "(20)の見本";
+      b.addEventListener("click", function () { $("packSample").textContent = k.n + "の20個から3つ: " + k.t.join(" / "); track("pack_sample", { pack: k.n }); });
+    });
+  }
+  function resetPreview() { pvSt.hist = []; pvSt.cur = ""; $("drawStatus").textContent = ""; }
+  function renderThemeSeg() {
+    var box = $("themeSeg"); box.innerHTML = "";
+    THEMES.forEach(function (t) {
+      var lab = el("label", (t.key === previewTheme ? "on" : "") + (usable(t.key) ? "" : " pro"), box);
+      var r = document.createElement("input"); r.type = "radio"; r.name = "themeSeg"; r.value = t.key; r.checked = t.key === previewTheme;
+      r.addEventListener("change", function () {
+        previewTheme = t.key;
+        if (usable(t.key)) cfg.th = t.key;
+        box.querySelectorAll("label").forEach(function (l) { l.classList.toggle("on", l.querySelector("input").checked); });
+        track("theme_select", { theme: t.key, locked: usable(t.key) ? 0 : 1 });
+        update();
+      });
+      lab.appendChild(r);
+      var sp = el("span", "", lab); sp.textContent = t.label;
+      if (!usable(t.key)) { var tg = el("span", "tag", sp); tg.textContent = "買い切り版"; }
+    });
+  }
+  function drawPreview() {
+    var all = topics(cfg);
+    var wrap = left(pvSt, all).length === 0 && pvSt.hist.length > 0;
+    draw(pvSt, all);
+    $("drawStatus").textContent = "";
+    prev.paint(pvSt, !calm, function () { $("drawStatus").textContent = "お題: " + pvSt.cur + (wrap ? "(全部出たので、最初からです)" : ""); });
+    track("draw", { topics: all.length });
+  }
+  $("drawBtn").addEventListener("click", drawPreview);
+  function update() {
+    var pc = clone(cfg); pc.th = previewTheme;
+    prev = buildCard($("preview"), pc, topics(cfg), pvSt, drawPreview);
+    var sample = previewTheme !== cfg.th;
+    $("sampleRibbon").classList.toggle("hidden", !sample);
+    var base = location.href.split("#")[0].split("?")[0];
+    var url = base + "?" + toQuery(cfg), purl = base + "?" + toQuery(cfg, true);
+    $("obsUrl").value = url; $("panelUrl").value = purl; $("openUrl").href = url + "&preview=1";
+    $("urlTheme").textContent = theme(cfg.th).label;
+    $("urlThemeNote").classList.toggle("hidden", !sample);
+    if (sample) $("urlThemeNote").textContent = "(いまプレビューに出ている「" + theme(previewTheme).label + "」は見本です。OBSには入りません)";
+    $("lenNote").textContent = url.length > 6000 ? "自分のお題が多いので、URLがとても長くなっています。" + (PRO_OK ? "④の「設定入りHTMLの保存」を使ってください。" : "") : "";
+    
+    try { localStorage.setItem("tg_cfg_v1", JSON.stringify(cfg)); } catch (e) {}
+  }
+  var ownT = null;
+  function readOwn() {
+    var lines = $("in-own").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    var long = lines.some(function (s) { return Array.from(s).length > OWN_LEN; });
+    var u = uniq(lines.map(function (s) { return line(s, OWN_LEN); }));
+    cfg.l = u.slice(0, OWN_MAX);
+    var msg = [];
+    if (!cfg.l.length && !cfg.p.length) msg.push("お題が0個の間は「雑談」を使います");
+    if (u.length > OWN_MAX) msg.push(OWN_MAX + "個目までを使います" + (PRO_OK ? "" : "。あと" + (u.length - OWN_MAX) + "個は買い切り版で使えます(200個まで)"));
+    if (long) msg.push(OWN_LEN + "字を超えた分は切れます");
+    if (u.length < lines.length) msg.push("同じお題は1つにまとめました");
+    clearTimeout(ownT); ownT = setTimeout(function () { $("ownStatus").textContent = msg.join("。"); }, 800);
+  }
+  function syncForm() {
+    $("in-own").value = cfg.l.join("\n"); $("ownMax").textContent = OWN_MAX; $("opt-tr").checked = !!cfg.tr; $("opt-rs").checked = !!cfg.rs;
+    
+  }
+  $("in-own").addEventListener("input", function () { readOwn(); resetPreview(); update(); });
+  $("opt-tr").addEventListener("change", function (e) { cfg.tr = e.target.checked ? 1 : 0; update(); });
+  $("opt-rs").addEventListener("change", function (e) { cfg.rs = e.target.checked ? 1 : 0; update(); });
+  ["obsUrl", "panelUrl"].forEach(function (id) { $(id).addEventListener("focus", function (e) { e.target.select(); }); });
+  var rsz = null;
+  window.addEventListener("resize", function () { clearTimeout(rsz); rsz = setTimeout(function () { if (prev) prev.layout(); }, 150); });
+
+  var copyTimer = null;
+  function copy(id, what) {
+    var st = $(what === "panel" ? "copyStatus2" : "copyStatus"), text = $(id).value;
+    function say(m) { st.textContent = m; clearTimeout(copyTimer); copyTimer = setTimeout(function () { st.textContent = ""; }, 7000); }
+    function done() {
+      var extra = previewTheme !== cfg.th ? "(見本表示中の「" + theme(previewTheme).label + "」は買い切り版のデザインなので、URLは「" + theme(cfg.th).label + "」のままです)" : "";
+      say(what === "panel" ? "操作用のURLをコピーしました。OBSの「ドック」→「カスタムブラウザドック」のURLに貼り付ければ完了です。" : "表示用のURLをコピーしました。OBSのブラウザソースの「URL」に貼り付ければ完了です。" + extra);
+      track("url_copy", { theme: cfg.th, kind: what, own: cfg.l.length });
+    }
+    function fallback() { var ta = $(id); ta.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} if (ok) done(); else say("コピーできませんでした。URLを選択してコピーしてください。"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+  $("newId").addEventListener("click", function () { cfg.id = newId(); update(); $("idNote").textContent = "URLが変わりました。2つともコピーし直せば完了です。"; });
+  $("copyUrl").addEventListener("click", function () { copy("obsUrl", "display"); });
+  $("copyPanel").addEventListener("click", function () { copy("panelUrl", "panel"); });
+  $("openUrl").addEventListener("click", function () { track("open_preview", { theme: cfg.th }); });
+
+  
+
+  if (EDITION !== "full") {
+    $("ownUrlNote").classList.remove("hidden");
+    $("privacyNote").innerHTML = '書いたお題は開発者には送信されません。ただしOBSで表示するときは、お題を入れたURLでこのページ(GitHub Pages)を読み込むため、お題がURLの一部として届きます(くわしくは「データの扱いについて」)。この設定ページでは利用状況の把握のためにアクセス解析(Google Analytics)を使っています(OBSで表示するときは使いません)。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用について</a>';
+  }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem("tg_cfg_v1") || "null");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) { var s2 = sanitize(saved); if (!s2.id) s2.id = cfg.id; cfg = s2; }
+  } catch (e) {}
+  previewTheme = cfg.th;
+  syncForm(); renderPacks(); renderThemeSeg(); update();
+})();
+</script>
+<!--UPSELL_JS_START-->
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  if (q.get("obs") === "1" || document.documentElement.classList.contains("obs")) return;
+  // 小さな案内(トースト)は、買い切り版がパソコン向けなので、マウス操作の広い画面でだけ出す
+  var pc = !!(window.matchMedia && matchMedia("(pointer:fine) and (min-width:720px)").matches);
+  var buy = document.getElementById("buyLink");
+  var pro = document.getElementById("pro-section");
+  if (!buy || !pro) return;
+  var FEATS = [], CALM = false;
+  var path = location.pathname.replace(/index\.html$/, "");
+  var KEY_CLOSED = "upsell_closed_until:" + path, KEY_SHOWN = "upsell_shown:" + path;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function sess(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function gtagEv(name, p) { if (!window.dataLayer) return; (function () { window.dataLayer.push(arguments); })("event", name, p || {}); }
+
+  var shown = false;
+  function blocked() {
+    if (shown || sess(KEY_SHOWN) === "1") return true;
+    var until = Number(store(KEY_CLOSED) || 0);
+    return until && Date.now() < until;
+  }
+  function feats() {
+    if (FEATS.length) return FEATS;
+    var out = [];
+    var lis = pro.querySelectorAll(".feat-list li");
+    for (var i = 0; i < lis.length && out.length < 3; i++) {
+      var all = lis[i].textContent.replace(/\s+/g, " ").trim();
+      if (/スマホ|HTMLファイル|パソコンで使う/.test(all)) continue;
+      var st = lis[i].querySelectorAll("strong");
+      var t = st.length === 1 ? st[0].textContent : all.split(/[::。]/)[0];
+      t = t.replace(/[((][^()()]*[))]/g, "").replace(/\s+/g, " ").trim();
+      if (t.length > 40) t = t.slice(0, 39) + "…";
+      if (t) out.push(t);
+    }
+    return out;
+  }
+  // 「〜してください」「できません」など、失敗の表示が出ていたら案内しない
+  function failed() {
+    var els = document.querySelectorAll('[role="status"], [role="alert"], [aria-live]');
+    for (var i = 0; i < els.length; i++) {
+      if (pro.contains(els[i]) || !els[i].offsetParent) continue;
+      var tx = els[i].textContent;
+      // 「保存しました。…ください」のような成功の案内は失敗に数えない(2026-12-02、成功時に案内が出ていなかった)
+      if (/できません|できませんでした|失敗|エラー/.test(tx) || (/ください|ありません/.test(tx) && !/しました|完了/.test(tx))) return true;
+    }
+    return false;
+  }
+  function proVisible() {
+    var r = pro.getBoundingClientRect();
+    return r.top < innerHeight && r.bottom > 0;
+  }
+  function show(trigger) {
+    if (!pc || blocked() || (trigger === "action" && failed()) || proVisible()) return;
+    var list = feats();
+    if (!list.length) return;
+    shown = true;
+    sess(KEY_SHOWN, "1");
+    var box = document.createElement("aside");
+    box.className = "upsell-toast" + (CALM ? " upsell-calm" : "");
+    box.setAttribute("aria-label", "買い切り版のご案内");
+    box.setAttribute("aria-live", "polite");
+    document.body.appendChild(box);
+    var p = document.createElement("p");
+    p.textContent = trigger === "limit" && CALM ? "件数が多いときは、パソコン用の買い切り版(¥500・税込)で続けられます:"
+      : trigger === "limit"
+      ? "この先は買い切り版の機能です。パソコン用の買い切り版(¥500・税込)なら:"
+      : CALM ? "件数が多いときや、香典返しの準備をまとめたいときのために、パソコン用の買い切り版(¥500・税込)もあります:" : "うまくできましたか? パソコン用の買い切り版(¥500・税込)なら、さらに:";
+    var ul = document.createElement("ul");
+    list.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    var a = document.createElement("a");
+    a.className = "upsell-go";
+    a.id = "upsellToastLink";
+    a.href = buy.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "BOOTHで見る(新しいタブ)";
+    var bg = getComputedStyle(buy).backgroundColor;
+    if (bg && !/rgba?\(0, 0, 0, 0\)|transparent/.test(bg)) a.style.background = bg;
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "upsell-x";
+    x.setAttribute("aria-label", "この案内を閉じる");
+    x.textContent = "×";
+    function close(remember) {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      document.removeEventListener("keydown", onKey);
+      if (remember) store(KEY_CLOSED, String(Date.now() + 7 * 864e5));
+    }
+    // Escはページ側の操作(選択解除など)にも使われるので、案内の中にフォーカスがある時だけ閉じる
+    function onKey(e) { if (e.key === "Escape" && box.contains(document.activeElement)) close(true); }
+    x.addEventListener("click", function () { close(true); });
+    a.addEventListener("click", function () { setTimeout(function () { close(false); }, 0); });
+    document.addEventListener("keydown", onKey);
+    setTimeout(function () {
+      var note = document.createElement("small");
+      note.className = "upsell-note";
+      note.textContent = "スマホではファイルを開けない機種があります";
+      box.appendChild(x); box.appendChild(p); box.appendChild(ul); box.appendChild(a); box.appendChild(note);
+    }, 50);
+    gtagEv("upsell_show", { trigger: trigger });
+  }
+
+  // 保存・コピー・印刷・書き出しを押した直後(結果を受け取れたタイミング)
+  var OK = /保存|コピー|印刷|書き出|ダウンロード|共有|PDF/;
+  var NG = /読み込|リセット|消|削除|このブラウザに保存|確認|イメージを見る|戻/;
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, a[download], input[type=button], input[type=submit]") : null;
+    if (!el || el.closest("#pro-section, .upsell-toast, #anshin")) return;
+    var label = (el.textContent || el.value || "").replace(/\s+/g, " ");
+    if (!OK.test(label) || NG.test(label)) return;
+    setTimeout(function () { show("action"); }, 1500);
+  }, true);
+
+  // 無料版の上限まわり
+  // (1) ページが出す「買い切り版」の一文に、購入欄へのリンクを足す(スマホでも)。🔒のタブは薄く表示されているので入れない
+  // (2) 案内(パソコンのみ)は、はっきりした合図のときだけ出す: 🔒のクリック・買い切り版にふれたalert・
+  //     初めて出た「〜まで/のみ/以降/入っていません」の上限の一文(計算のたびに出る誘導文や、同じ文の描き直しでは出さない)
+  var SKIP = "#pro-section, .upsell-toast, .upsell-top, #anshin, a, button, label, select, option, h1, h2, h3, .badge, header, footer, nav, textarea, pre, code, [contenteditable], svg";
+  var LIMIT = /まで|のみ|以降|入っていません/;
+  var seenText = {}, ready = false;
+  function goPro(e) {
+    if (e) e.preventDefault();
+    pro.setAttribute("tabindex", "-1");
+    pro.scrollIntoView({ behavior: "smooth", block: "start" });
+    pro.focus({ preventScroll: true });
+  }
+  function linkify(root, deep) {
+    var limitHit = false;
+    var els = root.matches("p, div, span, li") ? [root] : [];
+    if (deep) els = els.concat([].slice.call(root.querySelectorAll("p, div, span, li")));
+    els.forEach(function (el) {
+      if (el.closest(SKIP) || el.closest('[role="radio"], [role="option"], [role="tab"], [role="button"], [tabindex]:not([tabindex="-1"])') || el.querySelector("a, button, p, div, li, input, label")) return;
+      // 選択肢の「○○(買い切り版)」ではなく、文として買い切り版にふれている要素だけ
+      var own = "";
+      for (var n = el.firstChild; n; n = n.nodeType === 1 && n.className === "upsell-inline" ? null : n.nextSibling) if (n.nodeType === 3) own += n.nodeValue;
+      own = own.trim();
+      if (own.indexOf("買い切り版") < 0 || /[((]買い切り版[))]$/.test(own) || /^🔒/.test(own)) return;
+      var key = own.replace(/\d+/g, "#");
+      if (ready && !seenText[key] && LIMIT.test(own) && !el.closest(".teaser, #teaser, [id$=teaser], #tz")) limitHit = true;
+      seenText[key] = 1;
+      if (el.querySelector(".upsell-inline")) return;
+      var a = document.createElement("a");
+      a.className = "upsell-inline";
+      a.href = "#pro-section";
+      a.setAttribute("aria-label", "くわしく:買い切り版の説明へ移動");
+      a.textContent = "くわしく";
+      var ar = document.createElement("span");
+      ar.setAttribute("aria-hidden", "true");
+      ar.textContent = " ↓";
+      a.appendChild(ar);
+      a.addEventListener("click", goPro);
+      el.appendChild(document.createTextNode(" "));
+      el.appendChild(a);
+    });
+    return limitHit;
+  }
+  linkify(document.body, true);
+  setTimeout(function () { ready = true; }, 1500);
+  var topLink = document.querySelector("#upsellTop a");
+  if (topLink) topLink.addEventListener("click", goPro);
+  new MutationObserver(function (ms) {
+    // 変わったところだけを調べる(足された要素はその中も、文字の変更は親要素だけ)
+    var hit = false, done = new Set();
+    function check(t, deep) {
+      if (!t || t.nodeType !== 1 || done.has(t) || t.closest(".upsell-toast")) return;
+      done.add(t);
+      if (linkify(t, deep)) hit = true;
+    }
+    ms.forEach(function (m) {
+      if (m.type === "characterData") { check(m.target.parentNode, false); return; }
+      check(m.target, false);
+      for (var i = 0; i < m.addedNodes.length; i++) if (m.addedNodes[i].nodeType === 1) check(m.addedNodes[i], true);
+    });
+    if (hit) setTimeout(function () { show("limit"); }, 800);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, div, span, li") : null;
+    var first = el && el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.nodeValue : "";
+    if (!/^\s*🔒/.test(first) || e.target.closest("#pro-section")) return;
+    if (pc) setTimeout(function () { show("limit"); }, 300); else goPro();
+  }, true);
+  var origAlert = window.alert;
+  window.alert = function (msg) {
+    var r = origAlert.apply(window, arguments);
+    if (/買い切り版/.test(String(msg))) setTimeout(function () { show("limit"); }, 300);
+    return r;
+  };
+})();
+</script>
+<!--UPSELL_JS_END-->
+</body>
+</html>
